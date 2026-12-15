@@ -300,7 +300,7 @@ public class TestHttp2Section_8_1 extends Http2TestBase {
         parser.readFrame();
 
         String trace = output.getTrace();
-        Assert.assertTrue(trace, trace.contains("3-Header-[:status]-[400]"));
+        Assert.assertTrue(trace, trace.contains("0-Goaway-[3]-[1]-"));
     }
 
 
@@ -324,7 +324,22 @@ public class TestHttp2Section_8_1 extends Http2TestBase {
         parser.readFrame();
 
         String trace = output.getTrace();
-        Assert.assertTrue(trace, trace.contains("3-Header-[:status]-[400]"));
+        Assert.assertTrue(trace, trace.contains("0-Goaway-[3]-[1]-"));
+    }
+
+
+    @Test
+    public void testAuthorityHeaderMissing() throws Exception {
+        http2Connect();
+
+        // No :authority pseudo header and no host header so no authority for
+        // this request. It must be rejected.
+        List<Header> headers = new ArrayList<>(3);
+        headers.add(new Header(":method", Method.GET));
+        headers.add(new Header(":scheme", "http"));
+        headers.add(new Header(":path", "/simple"));
+
+        doInvalidPseudoHeaderTest(headers, "0-Goaway-[3]-[1]-");
     }
 
 
